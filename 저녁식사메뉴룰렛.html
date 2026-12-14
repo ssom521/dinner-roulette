@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>오늘 저녁 뭐 먹지?</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        padding: 30px 15px;
+        background: #fff8f0;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        color: #333;
+    }
+
+    h1 {
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    p {
+        color: #777;
+    }
+
+    .wheel-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        margin: 35px auto;
+    }
+
+    #wheel {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        transform: rotate(0deg);
+    }
+
+    .pointer {
+        position: absolute;
+        top: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 45px;
+        color: #ff5555;
+        z-index: 10;
+    }
+
+    .menu-text {
+        font-size: 15px;
+        font-weight: bold;
+        fill: #333;
+        text-anchor: middle;
+        dominant-baseline: middle;
+    }
+
+    button {
+        background: #ff7657;
+        color: white;
+        border: none;
+        border-radius: 15px;
+        padding: 15px 35px;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #ff5733;
+    }
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    #result {
+        margin-top: 25px;
+        font-size: 25px;
+        font-weight: bold;
+        color: #ff5733;
+        min-height: 40px;
+    }
+
+    .footer {
+        margin-top: 30px;
+        font-size: 14px;
+        color: #999;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+
+<p>고민은 그만! 운명의 룰렛을 돌려보세요 🎡</p>
+
+<div class="wheel-container">
+
+    <div class="pointer">▼</div>
+
+    <svg
+        id="wheel"
+        viewBox="0 0 400 400"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="저녁 메뉴 룰렛"
+        role="img"
+    >
+
+        <!-- 룰렛 6개 영역 -->
+
+        <path
+            d="M200 200 L400 200 A200 200 0 0 1 300 373.205 Z"
+            fill="#FFCF7B"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <path
+            d="M200 200 L300 373.205 A200 200 0 0 1 100 373.205 Z"
+            fill="#FF987E"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <path
+            d="M200 200 L100 373.205 A200 200 0 0 1 0 200 Z"
+            fill="#B4E1D0"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <path
+            d="M200 200 L0 200 A200 200 0 0 1 100 26.795 Z"
+            fill="#B4CBF3"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <path
+            d="M200 200 L100 26.795 A200 200 0 0 1 300 26.795 Z"
+            fill="#DCC0ED"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <path
+            d="M200 200 L300 26.795 A200 200 0 0 1 400 200 Z"
+            fill="#F6B6CB"
+            stroke="white"
+            stroke-width="3"
+        />
+
+        <!-- 메뉴 이름 -->
+
+        <text x="295" y="255" class="menu-text">
+            🍕 피자
+        </text>
+
+        <text x="200" y="315" class="menu-text">
+            🍗 치킨
+        </text>
+
+        <text x="105" y="255" class="menu-text">
+            🌶️ 마라탕
+        </text>
+
+        <text x="105" y="145" class="menu-text">
+            🍖 탕수육
+        </text>
+
+        <text x="200" y="85" class="menu-text">
+            🍔 햄버거
+        </text>
+
+        <text x="295" y="145" class="menu-text">
+            🥪 샌드위치
+        </text>
+
+        <!-- 중앙 원 -->
+
+        <circle
+            cx="200"
+            cy="200"
+            r="28"
+            fill="white"
+        />
+
+        <text
+            x="200"
+            y="207"
+            text-anchor="middle"
+            font-size="20"
+            font-weight="bold"
+            fill="#ff7657"
+        >
+            GO
+        </text>
+
+    </svg>
+
+</div>
+
+<button id="spinButton" type="button">
+    🎲 룰렛 돌리기!
+</button>
+
+<div id="result" aria-live="polite">
+    오늘의 저녁 메뉴를 뽑아보세요!
+</div>
+
+<p class="footer">
+    총 6가지 메뉴 | 각 메뉴 당첨 확률 1/6
+</p>
+
+<script>
+
+const wheel = document.getElementById("wheel");
+
+const button = document.getElementById("spinButton");
+
+const result = document.getElementById("result");
+
+const menus = [
+    "피자",
+    "치킨",
+    "마라탕",
+    "탕수육",
+    "햄버거",
+    "샌드위치"
+];
+
+const emojis = [
+    "🍕",
+    "🍗",
+    "🌶️",
+    "🍖",
+    "🍔",
+    "🥪"
+];
+
+let currentRotation = 0;
+let spinning = false;
+
+button.addEventListener("click", function() {
+
+    if (spinning) return;
+
+    spinning = true;
+    button.disabled = true;
+
+    result.textContent = "🎡 두근두근...";
+
+    // 6개 메뉴 중 무작위 선택
+    const selectedIndex = Math.floor(Math.random() * 6);
+
+    // SVG 메뉴 중심 각도:
+    // 피자 30°, 치킨 90°, 마라탕 150°
+    // 탕수육 210°, 햄버거 270°, 샌드위치 330°
+    const menuAngle = 30 + selectedIndex * 60;
+
+    // 화살표는 위쪽(270°)에 위치
+    const targetAngle = 270 - menuAngle;
+
+    const normalizedCurrent =
+        ((currentRotation % 360) + 360) % 360;
+
+    const extraRotation =
+        ((targetAngle - normalizedCurrent) % 360 + 360) % 360;
+
+    // 6바퀴 회전 후 선택된 메뉴에 정지
+    const finalRotation =
+        currentRotation + 2160 + extraRotation;
+
+    const startRotation = currentRotation;
+    const duration = 4200;
+    const startTime = performance.now();
+
+    function animate(now) {
+
+        const progress = Math.min(
+            (now - startTime) / duration,
+            1
+        );
+
+        const easing = 1 - Math.pow(1 - progress, 4);
+
+        const rotation =
+            startRotation +
+            (finalRotation - startRotation) * easing;
+
+        wheel.style.transform = `rotate(${rotation}deg)`;
+
+        if (progress < 1) {
+
+            requestAnimationFrame(animate);
+
+        } else {
+
+            currentRotation = finalRotation;
+
+            result.textContent =
+                "🎉 오늘 저녁은 " +
+                emojis[selectedIndex] + " " +
+                menus[selectedIndex] + "!";
+
+            button.disabled = false;
+            button.textContent = "🔄 다시 돌리기";
+
+            spinning = false;
+        }
+    }
+
+    requestAnimationFrame(animate);
+
+});
+
+</script>
+
+</body>
+</html>
