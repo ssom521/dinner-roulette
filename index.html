@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>오늘 저녁 뭐 먹지? 🎀</title>
 
 <style>
@@ -201,15 +200,16 @@ h2 {
 }
 
 .pin.stuck {
-    animation: pinStuck .65s ease-in-out;
+    animation: pinStuck .55s ease-in-out;
 }
 
 @keyframes pinStuck {
-    0% { transform: rotate(0); }
-    25% { transform: rotate(30deg); }
-    55% { transform: rotate(30deg); }
-    75% { transform: rotate(-13deg); }
-    100% { transform: rotate(0); }
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(15deg); }
+    45% { transform: rotate(30deg); }
+    65% { transform: rotate(30deg); }
+    85% { transform: rotate(-15deg); }
+    100% { transform: rotate(0deg); }
 }
 
 .result {
@@ -294,7 +294,6 @@ a:focus-visible {
     accent-color: var(--pink);
 }
 
-/* 지도 버튼 */
 .map-links {
     display: flex;
     gap: 10px;
@@ -310,18 +309,11 @@ a:focus-visible {
     border-radius: 12px;
     font-size: 14px;
     font-weight: 700;
-    transition: transform .2s, background .2s;
-}
-
-.map-links a:hover {
-    background: #d3e4ff;
-    transform: translateY(-2px);
 }
 
 .map-links a.disabled {
     background: #eee;
     color: #999;
-    cursor: not-allowed;
     pointer-events: none;
 }
 
@@ -457,9 +449,7 @@ footer {
     <div id="menuChecks" class="menu-grid"></div>
 </section>
 
-<!-- 광주 맛집 지도 -->
 <section class="card">
-
     <h2>📍 광주 맛집 찾기</h2>
 
     <div id="mapStatus" class="map-status" aria-live="polite">
@@ -467,19 +457,17 @@ footer {
     </div>
 
     <p id="mapText" class="small">
-        메뉴가 당첨되면 네이버 지도와 구글 지도에서
-        해당 음식의 광주광역시 맛집을 자동으로 검색할 수 있어요.
+        당첨된 메뉴의 광주광역시 맛집을 지도에서 검색할 수 있어요.
     </p>
 
     <div class="map-links">
-
         <a id="naverMap"
            class="disabled"
            href="#"
            target="_blank"
            rel="noopener noreferrer"
            aria-disabled="true">
-            🗺️ 네이버 지도에서 찾기
+            🗺️ 네이버 지도
         </a>
 
         <a id="googleMap"
@@ -488,15 +476,13 @@ footer {
            target="_blank"
            rel="noopener noreferrer"
            aria-disabled="true">
-            🌍 구글 지도에서 찾기
+            🌍 구글 지도
         </a>
-
     </div>
 
     <p class="small">
-        실제 식당 정보와 영업 여부는 지도 서비스에서 확인해 주세요.
+        실제 식당 정보와 영업 여부는 지도에서 확인해 주세요.
     </p>
-
 </section>
 
 <section class="card">
@@ -504,19 +490,13 @@ footer {
 
     <div class="fields">
         <label>총 금액 (원)
-            <input id="totalMoney"
-                   type="number"
-                   min="0"
-                   step="1"
-                   value="36000">
+            <input id="totalMoney" type="number"
+                   min="0" step="1" value="36000">
         </label>
 
         <label>인원 (명)
-            <input id="people"
-                   type="number"
-                   min="1"
-                   step="1"
-                   value="3">
+            <input id="people" type="number"
+                   min="1" step="1" value="3">
         </label>
     </div>
 
@@ -572,20 +552,16 @@ let lastBumpTime = 0;
 let animationId = null;
 let recentResults = [];
 let audioContext = null;
-
-// 현재 당첨 메뉴
 let selectedMenu = null;
 
 const SPIN_SPEED = 540;
-const STOP_DURATION = 4200;
+const STOP_DURATION = 4600;
 
 function svgElement(tag, attrs) {
     const el = document.createElementNS(SVG_NS, tag);
-
     for (const [key, value] of Object.entries(attrs)) {
         el.setAttribute(key, value);
     }
-
     return el;
 }
 
@@ -627,7 +603,7 @@ function drawWheel() {
     });
 }
 
-// 메뉴 제외 체크박스
+// 메뉴 제외
 menus.forEach((menu, index) => {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -637,7 +613,6 @@ menus.forEach((menu, index) => {
 
     input.addEventListener("change", () => {
         updateButton();
-
         if (getAvailable().length === 0) {
             result.textContent = "⚠️ 메뉴를 하나 이상 남겨주세요!";
         }
@@ -716,7 +691,6 @@ function winSound() {
 async function initAudio() {
     try {
         const AC = window.AudioContext || window.webkitAudioContext;
-
         if (AC) {
             audioContext ??= new AC();
             await audioContext.resume();
@@ -726,7 +700,6 @@ async function initAudio() {
     }
 }
 
-// 핀 충돌 확인
 function checkPinCollision(rotation, now) {
     const sector = Math.floor(rotation / SECTOR);
 
@@ -739,13 +712,16 @@ function checkPinCollision(rotation, now) {
     lastSector = sector;
 }
 
-function renderRotation(rotation, now) {
+function renderRotation(rotation, now, checkCollision = true) {
     currentRotation = rotation;
     wheel.style.transform = `rotate(${rotation}deg)`;
-    checkPinCollision(rotation, now);
+
+    if (checkCollision) {
+        checkPinCollision(rotation, now);
+    }
 }
 
-// 지도 버튼 활성화/비활성화
+// 지도 활성화
 function setMapEnabled(enabled) {
     [naverMap, googleMap].forEach(link => {
         link.classList.toggle("disabled", !enabled);
@@ -754,69 +730,25 @@ function setMapEnabled(enabled) {
     });
 }
 
-// 지도 검색어 생성
-function getMapQuery() {
-    if (!selectedMenu || state !== "idle") {
-        return null;
-    }
-
-    return "광주광역시 " + selectedMenu + " 맛집";
-}
-
-// 지도 버튼 클릭 시 현재 당첨 메뉴로 검색
-function openMap(event, service) {
-    const query = getMapQuery();
-
-    if (!query) {
-        event.preventDefault();
-        return;
-    }
-
-    const encodedQuery = encodeURIComponent(query);
-
-    if (service === "naver") {
-        event.currentTarget.href =
-            "https://map.naver.com/p/search/" + encodedQuery;
-    } else {
-        event.currentTarget.href =
-            "https://www.google.com/maps/search/?api=1&query=" +
-            encodedQuery;
-    }
-}
-
-naverMap.addEventListener("click", event => {
-    openMap(event, "naver");
-});
-
-googleMap.addEventListener("click", event => {
-    openMap(event, "google");
-});
-
-// 당첨 메뉴에 맞게 지도 정보 업데이트
 function updateMaps(menu) {
     selectedMenu = menu;
 
     const query = "광주광역시 " + menu + " 맛집";
-    const encodedQuery = encodeURIComponent(query);
+    const encoded = encodeURIComponent(query);
 
     mapStatus.textContent = "🎉 당첨 메뉴: " + menu;
-
-    mapText.textContent =
-        "📍 지도 버튼을 누르면 '" +
-        query +
-        "' 검색 결과가 열립니다.";
+    mapText.textContent = "📍 " + query + " 검색 결과를 확인하세요.";
 
     naverMap.href =
-        "https://map.naver.com/p/search/" + encodedQuery;
+        "https://map.naver.com/p/search/" + encoded;
 
     googleMap.href =
-        "https://www.google.com/maps/search/?api=1&query=" +
-        encodedQuery;
+        "https://www.google.com/maps/search/?api=1&query=" + encoded;
 
     setMapEnabled(true);
 }
 
-// START: 계속 회전
+// START
 function startSpin() {
     if (state !== "idle") return;
 
@@ -829,13 +761,11 @@ function startSpin() {
     lastFrame = performance.now();
     lastSector = Math.floor(currentRotation / SECTOR);
 
-    // 새로운 추첨이 시작되면 이전 지도 결과 초기화
     selectedMenu = null;
     setMapEnabled(false);
 
     mapStatus.textContent = "🎡 새로운 메뉴를 뽑는 중...";
-    mapText.textContent =
-        "룰렛이 멈추면 당첨된 메뉴로 지도 검색이 가능합니다.";
+    mapText.textContent = "룰렛이 멈추면 지도 검색이 가능합니다.";
 
     result.classList.remove("win");
     result.textContent = "🎡 룰렛이 돌아가고 있어요!";
@@ -860,7 +790,7 @@ function startSpin() {
     animationId = requestAnimationFrame(loop);
 }
 
-// STOP: 서서히 감속
+// STOP: 경계선에 걸렸다가 중앙으로 넘어가는 효과
 function stopSpin() {
     if (state !== "spinning") return;
 
@@ -879,7 +809,11 @@ function stopSpin() {
 
     const startRotation = currentRotation;
 
-    const target = (360 - selectedIndex * SECTOR) % 360;
+    // 선택 메뉴 중심을 상단 핀에 맞춤
+    const target =
+        ((360 - selectedIndex * SECTOR - SECTOR / 2)
+        % 360 + 360) % 360;
+
     const normalized =
         ((startRotation % 360) + 360) % 360;
 
@@ -889,11 +823,14 @@ function stopSpin() {
     const finalRotation =
         startRotation + 360 * 4 + extra;
 
+    // 메뉴 중앙보다 30도 앞에서 걸림
+    const boundaryRotation =
+        finalRotation - SECTOR / 2;
+
     const startTime = performance.now();
-    let stuckPlayed = false;
+    let lastPhase = 0;
 
     updateButton();
-
     result.textContent = "💗 운명의 메뉴가 정해지는 중...";
 
     function decelerate(now) {
@@ -904,26 +841,47 @@ function stopSpin() {
             1
         );
 
-        const ease = 1 - Math.pow(1 - progress, 3);
+        let rotation;
 
-        let rotation =
-            startRotation +
-            (finalRotation - startRotation) * ease;
+        // 1단계: 경계선까지 감속
+        if (progress < 0.82) {
+            const t = progress / 0.82;
+            const ease = 1 - Math.pow(1 - t, 3);
 
-        if (progress > 0.85 && progress < 1) {
-            const local = (progress - 0.85) / 0.15;
+            rotation =
+                startRotation +
+                (boundaryRotation - startRotation) * ease;
+        }
 
-            rotation +=
-                Math.sin(local * Math.PI * 4) *
-                (1 - local) * 3;
+        // 2단계: 경계선에서 멈칫
+        else if (progress < 0.90) {
+            rotation = boundaryRotation;
 
-            if (!stuckPlayed) {
+            if (lastPhase !== 2) {
                 bumpPin(true);
-                stuckPlayed = true;
+                tone(300, 0.12);
+                lastPhase = 2;
             }
         }
 
-        renderRotation(rotation, now);
+        // 3단계: 팅! 하고 메뉴 중앙으로 이동
+        else {
+            const t = (progress - 0.90) / 0.10;
+            const ease = 1 - Math.pow(1 - t, 3);
+
+            rotation =
+                boundaryRotation +
+                (finalRotation - boundaryRotation) * ease;
+
+            if (lastPhase !== 3) {
+                bumpPin();
+                tone(880, 0.15);
+                lastPhase = 3;
+            }
+        }
+
+        // 마지막 걸림 연출 중 중복 충돌 방지
+        renderRotation(rotation, now, progress < 0.82);
 
         if (progress < 1) {
             requestAnimationFrame(decelerate);
@@ -935,7 +893,7 @@ function stopSpin() {
     requestAnimationFrame(decelerate);
 }
 
-// 당첨 처리
+// 당첨
 function finishSpin(index, finalRotation) {
     currentRotation = finalRotation;
     wheel.style.transform = `rotate(${finalRotation}deg)`;
@@ -952,10 +910,7 @@ function finishSpin(index, finalRotation) {
     result.classList.add("win");
 
     winSound();
-
-    // 당첨 메뉴를 지도 검색에 자동 반영
     updateMaps(menus[index]);
-
     updateHistory(index);
 
     menuChecks.querySelectorAll("input").forEach(input => {
@@ -975,7 +930,7 @@ button.addEventListener("click", () => {
     }
 });
 
-// 최근 결과 5개
+// 최근 결과
 function updateHistory(index) {
     recentResults.unshift(index);
     recentResults = recentResults.slice(0, 5);
